@@ -6,27 +6,24 @@
     <meta name="theme-color" content="#0a0e1a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>充电速度实验室</title>
+    <title>充电速度检测器</title>
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
         :root {
             --bg: #050810;
-            --surface: rgba(20, 25, 45, 0.6);
+            --surface: rgba(20, 25, 45, 0.7);
             --surface-solid: #14192d;
-            --border: rgba(255, 255, 255, 0.06);
-            --text: #f0f4f8;
-            --text-secondary: #8b95a8;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e8ecf1;
+            --text-secondary: #7a8498;
             --accent: #00d4ff;
             --accent-dim: rgba(0, 212, 255, 0.15);
             --success: #00e676;
             --success-dim: rgba(0, 230, 118, 0.15);
             --warning: #ffab00;
-            --warning-dim: rgba(255, 171, 0, 0.15);
             --danger: #ff5252;
-            --danger-dim: rgba(255, 82, 82, 0.15);
-            --glass: rgba(255, 255, 255, 0.03);
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
             background: var(--bg);
@@ -37,78 +34,13 @@
             line-height: 1.5;
         }
 
-        /* 动态背景 */
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .ambient-bg::before {
-            content: '';
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
-            top: -200px;
-            left: 50%;
-            transform: translateX(-50%);
-            animation: ambientPulse 8s ease-in-out infinite;
-        }
-
-        @keyframes ambientPulse {
-            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
-            50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
-        }
-
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image: 
-                linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-            mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-        }
-
-        /* 粒子系统 */
-        .particles {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .particle {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: var(--accent);
-            border-radius: 50%;
-            opacity: 0;
-            animation: rise 10s linear infinite;
-        }
-
-        @keyframes rise {
-            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.6; }
-            100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
-        }
-
-        /* 主容器 */
         .app {
             position: relative;
             z-index: 1;
             max-width: 480px;
             margin: 0 auto;
             padding: 16px;
-            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
         }
 
         /* 头部 */
@@ -117,868 +49,405 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
-            padding-top: env(safe-area-inset-top);
+            padding-top: max(8px, env(safe-area-inset-top));
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        .brand { display: flex; align-items: center; gap: 10px; }
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--accent), #0091ea);
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #00b8d4, #0091ea);
             border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             font-size: 18px;
-            box-shadow: 0 4px 16px rgba(0,212,255,0.3);
+            box-shadow: 0 4px 16px rgba(0,184,212,0.3);
         }
+        .brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+        .brand-text p { font-size: 11px; color: var(--text-secondary); margin-top: -2px; }
 
-        .brand-text h1 {
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-        }
-
-        .brand-text p {
-            font-size: 11px;
-            color: var(--text-secondary);
-            margin-top: -2px;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-        }
-
+        .header-actions { display: flex; gap: 8px; }
         .icon-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.2s;
-            backdrop-filter: blur(10px);
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--text-secondary); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 16px; cursor: pointer; transition: all 0.2s;
         }
-
-        .icon-btn:active { transform: scale(0.92); background: var(--glass); }
+        .icon-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.05); }
         .icon-btn.active { color: var(--accent); border-color: rgba(0,212,255,0.3); background: var(--accent-dim); }
 
         /* 状态条 */
         .status-strip {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
+            display: flex; gap: 8px; margin-bottom: 20px;
         }
-
         .status-chip {
-            flex: 1;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px;
-            text-align: center;
-            backdrop-filter: blur(10px);
+            flex: 1; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 12px; text-align: center;
             transition: all 0.3s;
         }
-
-        .status-chip.charging {
-            border-color: rgba(0, 230, 118, 0.3);
-            background: var(--success-dim);
-        }
-
-        .status-chip .label {
-            font-size: 10px;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 4px;
-        }
-
-        .status-chip .value {
-            font-size: 15px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-        }
-
+        .status-chip.charging { border-color: rgba(0,230,118,0.3); background: var(--success-dim); }
+        .status-chip .label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+        .status-chip .value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .status-chip.charging .value { color: var(--success); }
 
-        /* 电池核心展示 */
+        /* 电池圆环 - 提高可见度 */
         .battery-hero {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 24px;
-            position: relative;
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 24px; position: relative;
         }
-
         .ring-wrapper {
-            position: relative;
-            width: 240px;
-            height: 240px;
+            position: relative; width: 220px; height: 220px;
         }
-
         .ring-svg {
-            transform: rotate(-90deg);
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 20px rgba(0,212,255,0.2));
+            transform: rotate(-90deg); width: 100%; height: 100%;
         }
-
         .ring-track {
-            fill: none;
-            stroke: rgba(255,255,255,0.04);
-            stroke-width: 14;
+            fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 14;
         }
-
         .ring-progress {
-            fill: none;
-            stroke: url(#ringGradient);
-            stroke-width: 14;
+            fill: none; stroke: url(#ringGradient); stroke-width: 14;
             stroke-linecap: round;
-            stroke-dasharray: 691;
-            stroke-dashoffset: 691;
-            transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+            stroke-dasharray: 691; stroke-dashoffset: 691;
+            transition: stroke-dashoffset 0.6s ease-out;
         }
-
         .ring-glow {
-            fill: none;
-            stroke: url(#ringGradient);
-            stroke-width: 14;
+            fill: none; stroke: url(#ringGradient); stroke-width: 14;
             stroke-linecap: round;
-            stroke-dasharray: 691;
-            stroke-dashoffset: 691;
-            opacity: 0.3;
-            filter: blur(8px);
-            transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+            stroke-dasharray: 691; stroke-dashoffset: 691;
+            opacity: 0.25; filter: blur(6px);
+            transition: stroke-dashoffset 0.6s ease-out;
         }
-
         .ring-center {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
         }
-
         .charge-indicator {
-            position: absolute;
-            top: 30px;
-            font-size: 32px;
-            opacity: 0;
-            transition: opacity 0.3s;
-            filter: drop-shadow(0 0 12px var(--success));
-            animation: none;
+            position: absolute; top: 36px;
+            font-size: 28px; opacity: 0; transition: opacity 0.3s;
         }
-
-        .charge-indicator.active {
-            opacity: 1;
-            animation: chargePulse 1.2s ease-in-out infinite;
-        }
-
+        .charge-indicator.active { opacity: 1; animation: chargePulse 1.2s ease-in-out infinite; }
         @keyframes chargePulse {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px var(--success)); }
-            50% { transform: scale(1.2); filter: drop-shadow(0 0 20px var(--success)); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
         }
-
         .percentage-display {
-            font-size: 64px;
-            font-weight: 800;
-            line-height: 1;
+            font-size: 56px; font-weight: 800; line-height: 1;
             font-variant-numeric: tabular-nums;
-            background: linear-gradient(180deg, #fff, #8b95a8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #fff;
         }
-
         .percentage-suffix {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-left: 2px;
+            font-size: 20px; font-weight: 600; color: var(--text-secondary); margin-left: 2px;
         }
-
         .voltage-tag {
-            margin-top: 6px;
-            font-size: 12px;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            margin-top: 8px; font-size: 13px; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 6px;
         }
-
         .voltage-tag .dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--text-secondary);
-            transition: background 0.3s;
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--text-secondary); transition: all 0.3s;
         }
-
         .voltage-tag .dot.active {
             background: var(--success);
             box-shadow: 0 0 8px var(--success);
         }
 
-        /* 核心数据卡 */
+        /* 数据卡 */
         .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
             margin-bottom: 16px;
         }
-
         .metric-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 16px;
-            backdrop-filter: blur(10px);
-            transition: transform 0.2s, border-color 0.3s;
-            position: relative;
-            overflow: hidden;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px;
+            transition: transform 0.15s;
         }
-
-        .metric-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
         .metric-card:active { transform: scale(0.97); }
-        .metric-card.highlight::before { opacity: 1; }
-
         .metric-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
         }
-
         .metric-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 28px; height: 28px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
             font-size: 14px;
         }
-
         .metric-icon.blue { background: rgba(0,212,255,0.12); }
         .metric-icon.green { background: rgba(0,230,118,0.12); }
         .metric-icon.orange { background: rgba(255,171,0,0.12); }
         .metric-icon.red { background: rgba(255,82,82,0.12); }
         .metric-icon.purple { background: rgba(176,130,255,0.12); }
         .metric-icon.cyan { background: rgba(0,230,255,0.12); }
-
-        .metric-label {
-            font-size: 11px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
+        .metric-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
         .metric-value {
-            font-size: 26px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.1;
-            display: flex;
-            align-items: baseline;
-            gap: 4px;
+            font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;
+            line-height: 1.1; display: flex; align-items: baseline; gap: 4px;
+            color: #fff;
         }
-
-        .metric-unit {
-            font-size: 13px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .metric-sub {
-            font-size: 11px;
-            color: var(--text-secondary);
-            margin-top: 6px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
+        .metric-unit { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+        .metric-sub { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
         .metric-bar {
-            width: 100%;
-            height: 3px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 2px;
-            margin-top: 8px;
-            overflow: hidden;
+            width: 100%; height: 3px; background: rgba(255,255,255,0.06);
+            border-radius: 2px; margin-top: 8px; overflow: hidden;
         }
-
         .metric-bar-fill {
-            height: 100%;
-            border-radius: 2px;
-            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%; border-radius: 2px;
+            transition: width 0.6s ease;
         }
 
-        /* 协议识别标签 */
         .protocol-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 12px;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
         }
-
         .protocol-pd { background: rgba(0,212,255,0.15); color: #00d4ff; }
         .protocol-qc { background: rgba(255,171,0,0.15); color: #ffab00; }
         .protocol-scp { background: rgba(0,230,118,0.15); color: #00e676; }
-        .protocol-normal { background: rgba(139,149,168,0.15); color: #8b95a8; }
+        .protocol-normal { background: rgba(122,132,152,0.15); color: #7a8498; }
         .protocol-slow { background: rgba(255,82,82,0.15); color: #ff5252; }
 
         /* 图表 */
         .chart-section {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            backdrop-filter: blur(10px);
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px; margin-bottom: 16px;
         }
-
         .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 12px;
         }
-
-        .chart-title {
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
+        .chart-title { font-size: 13px; font-weight: 600; }
         .chart-live {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: var(--success);
-            font-weight: 600;
+            display: flex; align-items: center; gap: 6px;
+            font-size: 11px; color: var(--success); font-weight: 600;
         }
-
         .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--success);
-            animation: liveBlink 1.5s ease-in-out infinite;
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success); animation: liveBlink 1.5s infinite;
         }
-
         @keyframes liveBlink {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.8); }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
         }
-
-        .chart-canvas-wrap {
-            position: relative;
-            height: 200px;
-            width: 100%;
-        }
-
+        .chart-canvas-wrap { position: relative; height: 180px; width: 100%; }
         canvas { width: 100%; height: 100%; }
 
         /* 日志 */
         .log-section {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            backdrop-filter: blur(10px);
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px; margin-bottom: 16px;
         }
-
         .log-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 12px;
         }
-
-        .log-title {
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .log-actions {
-            display: flex;
-            gap: 8px;
-        }
-
+        .log-title { font-size: 13px; font-weight: 600; }
+        .log-actions { display: flex; gap: 8px; }
         .log-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 11px;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 6px;
-            transition: all 0.2s;
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 11px; cursor: pointer; padding: 4px 8px;
+            border-radius: 6px; transition: all 0.2s;
         }
-
         .log-btn:hover { color: var(--accent); background: var(--accent-dim); }
-
         .log-list {
-            max-height: 220px;
-            overflow-y: auto;
-            font-size: 12px;
+            max-height: 200px; overflow-y: auto; font-size: 12px;
         }
-
         .log-entry {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
             animation: logSlide 0.3s ease;
         }
-
         @keyframes logSlide {
-            from { opacity: 0; transform: translateX(-10px); }
+            from { opacity: 0; transform: translateX(-8px); }
             to { opacity: 1; transform: translateX(0); }
         }
-
         .log-entry:last-child { border-bottom: none; }
+        .log-time { color: var(--text-secondary); font-variant-numeric: tabular-nums; min-width: 52px; font-size: 11px; }
+        .log-icon { font-size: 14px; min-width: 20px; text-align: center; }
+        .log-text { flex: 1; color: var(--text); }
+        .log-data { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 
-        .log-time {
-            color: var(--text-secondary);
-            font-variant-numeric: tabular-nums;
-            min-width: 50px;
-            font-size: 11px;
-        }
-
-        .log-icon {
-            font-size: 14px;
-            min-width: 20px;
-            text-align: center;
-        }
-
-        .log-text {
-            flex: 1;
-            color: var(--text);
-        }
-
-        .log-data {
-            color: var(--accent);
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            text-align: right;
-        }
-
-        /* 底部控制 */
-        .controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
+        /* 控制 */
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
         .btn {
-            padding: 14px;
-            border-radius: 14px;
-            border: none;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            padding: 14px; border-radius: 14px; border: none;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; display: flex;
+            align-items: center; justify-content: center; gap: 6px;
             font-family: inherit;
         }
-
         .btn:active { transform: scale(0.96); }
-
         .btn-primary {
             background: linear-gradient(135deg, #00b8d4, #0091ea);
-            color: white;
-            box-shadow: 0 4px 20px rgba(0,184,212,0.3);
+            color: white; box-shadow: 0 4px 20px rgba(0,184,212,0.3);
         }
-
-        .btn-primary:active { box-shadow: 0 2px 10px rgba(0,184,212,0.2); }
-
         .btn-secondary {
-            background: var(--surface);
-            color: var(--text);
+            background: var(--surface); color: var(--text);
             border: 1px solid var(--border);
-            backdrop-filter: blur(10px);
         }
 
         /* 设置面板 */
         .settings-panel {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(5,8,16,0.85);
-            backdrop-filter: blur(20px);
-            display: none;
-            flex-direction: column;
-            animation: fadeIn 0.3s ease;
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(5,8,16,0.92);
+            display: none; flex-direction: column;
+            animation: fadeIn 0.25s ease;
         }
-
         .settings-panel.open { display: flex; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .settings-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            max-width: 480px;
-            margin: 0 auto;
-            width: 100%;
+            flex: 1; overflow-y: auto; padding: 20px;
+            max-width: 480px; margin: 0 auto; width: 100%;
             animation: slideUp 0.3s ease;
         }
-
         @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
+            from { transform: translateY(20px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-
         .settings-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            padding-top: env(safe-area-inset-top);
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px; padding-top: max(8px, env(safe-area-inset-top));
         }
-
-        .settings-head h2 {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
+        .settings-head h2 { font-size: 20px; font-weight: 700; }
         .close-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            cursor: pointer;
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--text); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer;
         }
-
-        .setting-group {
-            margin-bottom: 24px;
-        }
-
+        .setting-group { margin-bottom: 24px; }
         .setting-group h3 {
-            font-size: 12px;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
+            font-size: 12px; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
         }
-
-        .input-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
+        .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .input-field {
-            flex: 1;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            color: var(--text);
-            font-size: 16px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            outline: none;
-            transition: all 0.2s;
-            font-family: inherit;
+            flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 14px; color: var(--text);
+            font-size: 16px; font-weight: 600; outline: none;
+            transition: all 0.2s; font-family: inherit;
         }
-
-        .input-field:focus {
-            border-color: var(--accent);
-            background: rgba(0,212,255,0.05);
-        }
-
-        .input-suffix {
-            font-size: 14px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .preset-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-
+        .input-field:focus { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+        .input-suffix { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+        .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .preset-btn {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
-            color: var(--text);
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: left;
-            font-family: inherit;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            border-radius: 12px; padding: 10px 12px; color: var(--text);
+            font-size: 12px; cursor: pointer; transition: all 0.2s;
+            text-align: left; font-family: inherit;
         }
-
         .preset-btn:active { transform: scale(0.97); }
-        .preset-btn.active {
-            border-color: var(--accent);
-            background: var(--accent-dim);
-        }
-
-        .preset-btn .preset-name {
-            font-weight: 600;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .preset-btn .preset-cap {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
+        .preset-btn.active { border-color: var(--accent); background: var(--accent-dim); }
+        .preset-btn .preset-name { font-weight: 600; display: block; margin-bottom: 2px; }
+        .preset-btn .preset-cap { font-size: 11px; color: var(--text-secondary); }
         .formula-box {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 12px;
-            line-height: 1.8;
-            color: var(--text-secondary);
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px; font-size: 12px;
+            line-height: 1.8; color: var(--text-secondary);
         }
-
         .formula-box code {
-            background: rgba(0,212,255,0.1);
-            color: var(--accent);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'SF Mono', monospace;
-            font-size: 11px;
+            background: rgba(0,212,255,0.1); color: var(--accent);
+            padding: 2px 6px; border-radius: 4px;
+            font-family: 'SF Mono', monospace; font-size: 11px;
         }
-
         .toggle-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
         }
-
         .toggle-row:last-child { border-bottom: none; }
-
-        .toggle-label {
-            font-size: 14px;
-        }
-
-        .toggle-desc {
-            font-size: 11px;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
+        .toggle-label { font-size: 14px; }
+        .toggle-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
         .switch {
-            width: 48px;
-            height: 28px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 14px;
-            position: relative;
-            cursor: pointer;
-            transition: background 0.3s;
-            flex-shrink: 0;
+            width: 48px; height: 28px; background: rgba(255,255,255,0.1);
+            border-radius: 14px; position: relative; cursor: pointer;
+            transition: background 0.3s; flex-shrink: 0;
         }
-
         .switch.on { background: var(--accent); }
-
         .switch::after {
-            content: '';
-            position: absolute;
-            width: 24px;
-            height: 24px;
-            background: white;
-            border-radius: 50%;
-            top: 2px;
-            left: 2px;
+            content: ''; position: absolute; width: 24px; height: 24px;
+            background: white; border-radius: 50%; top: 2px; left: 2px;
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
-
         .switch.on::after { transform: translateX(20px); }
 
-        /* 提示层 */
+        /* 提示 */
         .toast {
-            position: fixed;
-            bottom: calc(20px + env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--surface-solid);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 500;
-            z-index: 200;
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
+            position: fixed; bottom: calc(20px + env(safe-area-inset-bottom));
+            left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--surface-solid); border: 1px solid var(--border);
+            color: var(--text); padding: 12px 20px; border-radius: 12px;
+            font-size: 13px; font-weight: 500; z-index: 200;
+            opacity: 0; transition: all 0.4s ease; pointer-events: none;
             white-space: nowrap;
-            backdrop-filter: blur(10px);
         }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-
-        /* 首次引导 */
+        /* 引导 */
         .onboarding {
-            position: fixed;
-            inset: 0;
-            z-index: 300;
-            background: rgba(5,8,16,0.95);
-            backdrop-filter: blur(20px);
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 24px;
-            text-align: center;
+            position: fixed; inset: 0; z-index: 300;
+            background: var(--bg);
+            display: none; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 40px 24px; text-align: center;
         }
-
         .onboarding.open { display: flex; }
-
-        .onboarding-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
-            animation: floatIcon 3s ease-in-out infinite;
-        }
-
+        .onboarding-icon { font-size: 64px; margin-bottom: 20px; animation: floatIcon 3s ease-in-out infinite; }
         @keyframes floatIcon {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-10px); }
         }
+        .onboarding h2 { font-size: 22px; margin-bottom: 8px; }
+        .onboarding p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; max-width: 300px; margin-bottom: 24px; }
+        .onboarding .btn-primary { width: 100%; max-width: 280px; }
 
-        .onboarding h2 {
-            font-size: 22px;
-            margin-bottom: 8px;
+        /* 错误提示 */
+        .error-banner {
+            background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.2);
+            border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+            font-size: 13px; color: #ff8a80; display: none; align-items: center; gap: 8px;
         }
+        .error-banner.show { display: flex; }
 
-        .onboarding p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            line-height: 1.6;
-            max-width: 300px;
-            margin-bottom: 24px;
-        }
-
-        .onboarding .btn-primary {
-            width: 100%;
-            max-width: 280px;
-        }
-
-        /* 统计摘要 */
+        /* 摘要条 */
         .summary-bar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            overflow-x: auto;
-            scrollbar-width: none;
+            display: flex; gap: 8px; margin-bottom: 16px;
+            overflow-x: auto; scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
         }
-
         .summary-bar::-webkit-scrollbar { display: none; }
-
         .summary-pill {
-            flex-shrink: 0;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            flex-shrink: 0; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 20px;
+            padding: 6px 12px; font-size: 11px;
+            display: flex; align-items: center; gap: 4px;
             color: var(--text-secondary);
         }
+        .summary-pill strong { color: var(--text); font-weight: 700; }
 
-        .summary-pill strong {
-            color: var(--text);
-            font-weight: 700;
-        }
-
-        /* 响应式 */
         @media (max-width: 380px) {
-            .percentage-display { font-size: 52px; }
-            .ring-wrapper { width: 200px; height: 200px; }
-            .metric-value { font-size: 22px; }
+            .percentage-display { font-size: 48px; }
+            .ring-wrapper { width: 190px; height: 190px; }
+            .metric-value { font-size: 20px; }
         }
     </style>
 <base target="_blank">
 </head>
 <body>
-    <div class="ambient-bg"></div>
-    <div class="grid-overlay"></div>
-    <div class="particles" id="particles"></div>
-
     <svg width="0" height="0" style="position:absolute">
         <defs>
             <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" style="stop-color:#00e5ff"/>
-                <stop offset="50%" style="stop-color:#00d4ff"/>
                 <stop offset="100%" style="stop-color:#0091ea"/>
             </linearGradient>
         </defs>
     </svg>
 
     <div class="app">
-        <!-- 头部 -->
         <header class="app-header">
             <div class="brand">
                 <div class="brand-icon">⚡</div>
                 <div class="brand-text">
-                    <h1>充电实验室</h1>
-                    <p>专业充电分析工具</p>
+                    <h1>充电速度检测器</h1>
+                    <p>基于电池容量的精准功率计算</p>
                 </div>
             </div>
             <div class="header-actions">
@@ -987,11 +456,15 @@
             </div>
         </header>
 
-        <!-- 状态条 -->
+        <div class="error-banner" id="errorBanner">
+            <span>⚠️</span>
+            <span id="errorText">检测到问题</span>
+        </div>
+
         <div class="status-strip">
             <div class="status-chip" id="statusChip">
                 <div class="label">状态</div>
-                <div class="value" id="statusText">检测中</div>
+                <div class="value" id="statusText">初始化...</div>
             </div>
             <div class="status-chip">
                 <div class="label">充满预估</div>
@@ -1003,7 +476,6 @@
             </div>
         </div>
 
-        <!-- 电池核心 -->
         <div class="battery-hero">
             <div class="ring-wrapper">
                 <svg class="ring-svg" viewBox="0 0 240 240">
@@ -1019,13 +491,12 @@
                     </div>
                     <div class="voltage-tag">
                         <span class="dot" id="statusDot"></span>
-                        <span id="statusLabel">等待数据</span>
+                        <span id="statusLabel">准备中</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 摘要条 -->
         <div class="summary-bar" id="summaryBar">
             <div class="summary-pill">🔋 <strong id="sumCap">4500</strong>mAh</div>
             <div class="summary-pill">⚡ <strong id="sumProto">--</strong></div>
@@ -1033,9 +504,8 @@
             <div class="summary-pill">🔥 <strong id="sumStage">--</strong></div>
         </div>
 
-        <!-- 数据网格 -->
         <div class="metrics-grid">
-            <div class="metric-card" id="cardSpeed">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon blue">📊</div>
                     <span class="metric-label">实时速度</span>
@@ -1045,10 +515,10 @@
                     <span class="metric-unit">%/分</span>
                 </div>
                 <div class="metric-bar"><div class="metric-bar-fill" id="speedBar" style="width:0%; background:linear-gradient(90deg,#00e5ff,#0091ea)"></div></div>
-                <div class="metric-sub" id="speedSub">--</div>
+                <div class="metric-sub" id="speedSub">等待数据</div>
             </div>
 
-            <div class="metric-card" id="cardPower">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon green">🔌</div>
                     <span class="metric-label">充电功率</span>
@@ -1060,7 +530,7 @@
                 <div class="metric-sub" id="powerSub">--</div>
             </div>
 
-            <div class="metric-card" id="cardAdded">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon purple">🔋</div>
                     <span class="metric-label">充入电量</span>
@@ -1072,7 +542,7 @@
                 <div class="metric-sub" id="addedSub">--</div>
             </div>
 
-            <div class="metric-card" id="cardAvg">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon orange">⏱️</div>
                     <span class="metric-label">平均速度</span>
@@ -1084,7 +554,7 @@
                 <div class="metric-sub" id="avgSub">--</div>
             </div>
 
-            <div class="metric-card" id="cardChange">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon red">📉</div>
                     <span class="metric-label">电量变化</span>
@@ -1096,7 +566,7 @@
                 <div class="metric-sub" id="changeSub">--</div>
             </div>
 
-            <div class="metric-card" id="cardEff">
+            <div class="metric-card">
                 <div class="metric-header">
                     <div class="metric-icon cyan">⚡</div>
                     <span class="metric-label">充电效率</span>
@@ -1109,7 +579,6 @@
             </div>
         </div>
 
-        <!-- 图表 -->
         <div class="chart-section">
             <div class="chart-header">
                 <div class="chart-title">📈 电量变化曲线</div>
@@ -1123,7 +592,6 @@
             </div>
         </div>
 
-        <!-- 日志 -->
         <div class="log-section">
             <div class="log-header">
                 <span class="log-title">📝 充电日志</span>
@@ -1142,7 +610,6 @@
             </div>
         </div>
 
-        <!-- 控制 -->
         <div class="controls">
             <button class="btn btn-secondary" onclick="toggleDemo()">🔄 模拟数据</button>
             <button class="btn btn-primary" onclick="resetSession()">🚀 重新开始</button>
@@ -1160,7 +627,7 @@
             <div class="setting-group">
                 <h3>电池容量</h3>
                 <div class="input-row">
-                    <input type="number" class="input-field" id="capInput" value="4500" min="1000" max="10000" step="50">
+                    <input type="number" class="input-field" id="capInput" value="4500" min="1000" max="20000" step="50">
                     <span class="input-suffix">mAh</span>
                 </div>
                 <div class="preset-grid" id="presetGrid"></div>
@@ -1170,12 +637,11 @@
                 <h3>计算参数</h3>
                 <div class="formula-box">
                     <b>功率计算公式</b><br>
-                    功率(W) = 容量 × 速度(%) × 电压 × 时间系数 / 效率<br>
+                    功率(W) = 容量(mAh) × 速度(%) × 电压(V) × 时间系数 ÷ 效率<br>
                     <code id="formulaDisplay">4500 × 0.00% × 3.8V ≈ 0.0W</code><br><br>
                     <b>默认参数</b><br>
                     标称电压: <code>3.8V</code> (锂电池)<br>
-                    充电效率: <code>90%</code> (有线)<br>
-                    涓流阈值: <code>80%</code>
+                    充电效率: <code>90%</code> (有线充电)
                 </div>
             </div>
 
@@ -1184,21 +650,21 @@
                 <div class="toggle-row">
                     <div>
                         <div class="toggle-label">屏幕常亮</div>
-                        <div class="toggle-desc">监测期间保持屏幕不熄灭</div>
+                        <div class="toggle-desc">监测时保持屏幕不熄灭</div>
                     </div>
                     <div class="switch" id="wakeSwitch" onclick="toggleWakeLock()"></div>
                 </div>
                 <div class="toggle-row">
                     <div>
                         <div class="toggle-label">充满提醒</div>
-                        <div class="toggle-desc">电量达到100%时发送通知</div>
+                        <div class="toggle-desc">电量100%时通知</div>
                     </div>
                     <div class="switch on" id="notifySwitch" onclick="toggleNotify()"></div>
                 </div>
                 <div class="toggle-row">
                     <div>
                         <div class="toggle-label">震动反馈</div>
-                        <div class="toggle-desc">状态变化时震动提示</div>
+                        <div class="toggle-desc">状态变化时震动</div>
                     </div>
                     <div class="switch on" id="hapticSwitch" onclick="toggleHaptic()"></div>
                 </div>
@@ -1211,22 +677,31 @@
     <!-- 首次引导 -->
     <div class="onboarding" id="onboarding">
         <div class="onboarding-icon">⚡</div>
-        <h2>欢迎使用充电实验室</h2>
-        <p>为了准确计算充电功率，请先在设置中选择你的手机型号或输入电池容量。</p>
+        <h2>欢迎使用充电检测器</h2>
+        <p>为了准确计算充电功率，请在设置中选择你的手机型号或输入电池容量。</p>
         <button class="btn btn-primary" onclick="closeOnboarding()">开始使用</button>
     </div>
 
-    <!-- Toast -->
     <div class="toast" id="toast"></div>
 
     <script>
+        // ==================== 安全存储封装 ====================
+        const SafeStorage = {
+            get(key, fallback) {
+                try { return localStorage.getItem(key) || fallback; }
+                catch(e) { return fallback; }
+            },
+            set(key, val) {
+                try { localStorage.setItem(key, val); return true; }
+                catch(e) { return false; }
+            }
+        };
+
         // ==================== 配置 ====================
         const CFG = {
-            voltage: 3.8,
-            efficiency: 0.90,
-            trickleThreshold: 80,
-            defaultCap: 4500,
-            historyLimit: 1800, // 30分钟数据点
+            voltage: 3.8, efficiency: 0.90,
+            trickleThreshold: 80, defaultCap: 4500,
+            historyLimit: 1800,
         };
 
         const PRESETS = [
@@ -1245,27 +720,19 @@
             battery: null, isDemo: false,
             demoLevel: 42, demoCharging: true,
             cap: CFG.defaultCap,
-
-            // 监测
             startTime: 0, startLevel: 0,
             history: [], logs: [],
             lastLevel: 0, lastTime: 0,
             samples: [],
-
-            // 累计
             totalMah: 0, maxSpeed: 0,
             chargeStartTime: 0, prevCharging: null,
-            notified: false,
-
-            // 设置
+            notified: false, stage: '准备中',
             wakeLock: null, wakeOn: false,
             notifyOn: true, hapticOn: true,
-
-            // 阶段识别
-            stage: '等待中',
+            running: false,
         };
 
-        // ==================== DOM ====================
+        // ==================== DOM 缓存 ====================
         const D = {};
         function cacheDOM() {
             const ids = ['percentage','ringProgress','ringGlow','chargeIcon','statusText','statusChip',
@@ -1273,58 +740,115 @@
                 'powerValue','powerSub','addedValue','addedSub','avgValue','avgSub','changeValue',
                 'changeSub','effValue','effSub','sumCap','sumProto','sumAdded','sumStage',
                 'chartCanvas','logList','capInput','formulaDisplay','presetGrid','settingsPanel',
-                'onboarding','toast','wakeBtn','wakeSwitch','notifySwitch','hapticSwitch'];
-            ids.forEach(id => D[id] = document.getElementById(id));
+                'onboarding','toast','wakeBtn','wakeSwitch','notifySwitch','hapticSwitch',
+                'errorBanner','errorText'];
+            ids.forEach(id => { const el = document.getElementById(id); if(el) D[id] = el; });
         }
 
         // ==================== 初始化 ====================
         async function init() {
-            cacheDOM();
-            createParticles();
-            setupCanvas();
-            renderPresets();
+            try {
+                cacheDOM();
+                setupCanvas();
+                renderPresets();
 
-            // 加载设置
-            const savedCap = localStorage.getItem('chg_cap');
-            if (savedCap) { S.cap = parseInt(savedCap); D.capInput.value = S.cap; }
-            S.notifyOn = localStorage.getItem('chg_notify') !== 'false';
-            S.hapticOn = localStorage.getItem('chg_haptic') !== 'false';
-            updateSwitches();
+                // 安全加载设置
+                const savedCap = SafeStorage.get('chg_cap', null);
+                if (savedCap) {
+                    S.cap = parseInt(savedCap) || CFG.defaultCap;
+                    if (D.capInput) D.capInput.value = S.cap;
+                }
+                S.notifyOn = SafeStorage.get('chg_notify', 'true') !== 'false';
+                S.hapticOn = SafeStorage.get('chg_haptic', 'true') !== 'false';
+                updateSwitches();
 
-            // 首次引导
-            if (!localStorage.getItem('chg_welcomed')) {
-                D.onboarding.classList.add('open');
-            }
+                // 首次引导
+                if (SafeStorage.get('chg_welcomed', null) !== '1') {
+                    if (D.onboarding) D.onboarding.classList.add('open');
+                }
 
-            // Battery API
-            if ('getBattery' in navigator) {
-                try {
-                    S.battery = await navigator.getBattery();
-                    S.isDemo = false;
-                    ['levelchange','chargingchange','chargingtimechange'].forEach(e => {
-                        S.battery.addEventListener(e, onBatteryEvent);
-                    });
-                    onBatteryEvent();
-                } catch(e) { startDemo(); }
-            } else { startDemo(); }
+                // 请求通知权限（安全包裹）
+                if (S.notifyOn && 'Notification' in window && Notification.permission === 'default') {
+                    try { Notification.requestPermission(); } catch(e) {}
+                }
 
-            resetSession(false);
-            requestAnimationFrame(loop);
-            setInterval(tick, 1000);
+                // Battery API
+                let batteryOk = false;
+                if ('getBattery' in navigator) {
+                    try {
+                        S.battery = await navigator.getBattery();
+                        S.isDemo = false;
+                        ['levelchange','chargingchange','chargingtimechange'].forEach(e => {
+                            if (S.battery) S.battery.addEventListener(e, onBatteryEvent);
+                        });
+                        onBatteryEvent();
+                        batteryOk = true;
+                    } catch(e) {
+                        console.log('Battery API error:', e);
+                    }
+                }
 
-            // 请求通知权限
-            if (S.notifyOn && 'Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission();
+                if (!batteryOk) {
+                    S.isDemo = true;
+                    toast('设备不支持 Battery API，已启用模拟模式');
+                }
+
+                // 启动
+                resetSession(false);
+                S.running = true;
+                requestAnimationFrame(loop);
+                setInterval(tick, 1000);
+
+                // 立即更新一次 UI，确保可见
+                forceUpdate();
+
+            } catch(err) {
+                console.error('Init error:', err);
+                showError('初始化失败: ' + err.message);
+                // 降级到纯模拟模式
+                S.isDemo = true;
+                S.running = true;
+                resetSession(false);
+                requestAnimationFrame(loop);
+                setInterval(tick, 1000);
+                forceUpdate();
             }
         }
 
-        function startDemo() {
-            S.isDemo = true;
-            S.demoLevel = 35 + Math.random() * 30;
-            S.demoCharging = true;
-            toast('当前为模拟模式，真实数据需支持 Battery API');
+        function showError(msg) {
+            if (D.errorBanner && D.errorText) {
+                D.errorText.textContent = msg;
+                D.errorBanner.classList.add('show');
+                setTimeout(() => D.errorBanner.classList.remove('show'), 5000);
+            }
         }
 
+        function forceUpdate() {
+            const level = getLevel();
+            const charging = isCharging();
+            updateUI(level, charging, 0);
+        }
+
+        // ==================== 数据获取 ====================
+        function getLevel() {
+            if (S.isDemo) return Math.min(1, Math.max(0, S.demoLevel / 100));
+            if (S.battery && typeof S.battery.level === 'number') return S.battery.level;
+            return 0.5;
+        }
+
+        function isCharging() {
+            if (S.isDemo) return S.demoCharging;
+            if (S.battery && typeof S.battery.charging === 'boolean') return S.battery.charging;
+            return false;
+        }
+
+        function getChargeTime() {
+            if (S.isDemo) return Infinity;
+            if (S.battery && typeof S.battery.chargingTime === 'number') return S.battery.chargingTime;
+            return Infinity;
+        }
+
+        // ==================== 会话控制 ====================
         function resetSession(showToast = true) {
             const now = Date.now();
             S.startTime = now;
@@ -1340,36 +864,106 @@
             S.prevCharging = isCharging();
             if (isCharging()) S.chargeStartTime = now;
 
-            D.logList.innerHTML = '';
-            addLog('🚀', '开始新会话', `电量 ${fmtPct(S.startLevel)} | ${S.cap}mAh`);
-            if (showToast) toast('已开始新的监测会话');
+            if (D.logList) {
+                D.logList.innerHTML = '';
+                addLog('🚀', '开始监测', '电量 ' + fmtPct(S.startLevel) + ' | ' + S.cap + 'mAh');
+            }
+            if (showToast) toast('已开始新的监测');
+            forceUpdate();
         }
 
-        // ==================== 数据获取 ====================
-        function getLevel() {
-            if (S.isDemo) return Math.min(100, Math.max(0, S.demoLevel)) / 100;
-            return S.battery ? S.battery.level : 0.5;
+        // ==================== 核心循环 ====================
+        function loop() {
+            if (!S.running) return;
+
+            try {
+                const now = Date.now();
+                const level = getLevel();
+                const charging = isCharging();
+                const pct = level * 100;
+
+                // 历史记录（每秒）
+                if (!S.lastChartT || now - S.lastChartT >= 1000) {
+                    S.history.push({ t: now, l: level, c: charging });
+                    if (S.history.length > CFG.historyLimit) S.history.shift();
+                    S.lastChartT = now;
+                }
+
+                // 速度计算
+                if (S.lastTime && now > S.lastTime) {
+                    const dtMin = (now - S.lastTime) / 60000;
+                    const dlPct = (level - S.lastLevel) * 100;
+
+                    if (Math.abs(dlPct) > 0.005 || charging !== S.prevCharging) {
+                        const speed = dtMin > 0 ? dlPct / dtMin : 0;
+
+                        S.samples.push({ t: now, s: speed, l: level, c: charging });
+                        if (S.samples.length > 30) S.samples.shift();
+
+                        if (dlPct > 0 && charging) S.totalMah += calcMah(dlPct);
+                        if (speed > S.maxSpeed && charging) S.maxSpeed = speed;
+
+                        S.lastLevel = level;
+                        S.lastTime = now;
+
+                        if (charging !== S.prevCharging) {
+                            if (charging) {
+                                S.chargeStartTime = now;
+                                addLog('🔌', '开始充电', fmtPct(level));
+                                haptic(50);
+                            } else {
+                                const dur = (now - (S.chargeStartTime || now)) / 1000;
+                                addLog('🔋', '断开电源', '持续 ' + fmtDur(dur));
+                                haptic(50);
+                            }
+                            S.prevCharging = charging;
+                        }
+                    }
+                }
+
+                const curSpeed = getRecentSpeed();
+                S.stage = detectStage(pct, curSpeed, charging);
+
+                updateUI(level, charging, curSpeed);
+                drawChart();
+
+            } catch(err) {
+                console.error('Loop error:', err);
+            }
+
+            requestAnimationFrame(loop);
         }
 
-        function isCharging() {
-            if (S.isDemo) return S.demoCharging;
-            return S.battery ? S.battery.charging : false;
+        function tick() {
+            try {
+                const elapsed = Math.floor((Date.now() - S.startTime) / 1000);
+                if (D.elapsedText) D.elapsedText.textContent = fmtDur(elapsed);
+
+                if (S.isDemo) {
+                    if (S.demoCharging) {
+                        if (S.demoLevel < 80) S.demoLevel += Math.random() * 0.4 + 0.1;
+                        else if (S.demoLevel < 95) S.demoLevel += Math.random() * 0.15 + 0.05;
+                        else S.demoLevel += Math.random() * 0.03;
+                        if (S.demoLevel >= 100) { S.demoLevel = 100; S.demoCharging = false; }
+                    } else {
+                        S.demoLevel -= Math.random() * 0.06;
+                        if (S.demoLevel <= 25 && Math.random() > 0.97) {
+                            S.demoCharging = true; S.notified = false;
+                        }
+                    }
+                }
+            } catch(e) { console.error('Tick error:', e); }
         }
 
-        function getChargeTime() {
-            if (S.isDemo) return Infinity;
-            return S.battery ? S.battery.chargingTime : Infinity;
-        }
-
-        // ==================== 核心计算 ====================
+        // ==================== 计算 ====================
         function calcWatts(speedPctPerMin) {
-            // W = mAh * (%/min) * V * 0.06 / efficiency
+            if (!speedPctPerMin || speedPctPerMin <= 0) return 0;
             const mahPerMin = S.cap * speedPctPerMin / 100;
             return (mahPerMin * CFG.voltage * 60 / 1000) / CFG.efficiency;
         }
 
         function calcMah(deltaPct) {
-            return S.cap * deltaPct / 100;
+            return S.cap * Math.abs(deltaPct) / 100;
         }
 
         function detectProtocol(watts) {
@@ -1390,418 +984,325 @@
             return '普通充电';
         }
 
-        // ==================== 主循环 ====================
-        function loop() {
-            const now = Date.now();
-            const level = getLevel();
-            const charging = isCharging();
-            const pct = level * 100;
-
-            // 历史记录（每秒一个点）
-            if (!S.lastChartT || now - S.lastChartT >= 1000) {
-                S.history.push({ t: now, l: level, c: charging });
-                if (S.history.length > CFG.historyLimit) S.history.shift();
-                S.lastChartT = now;
-            }
-
-            // 速度计算
-            if (S.lastTime && now > S.lastTime) {
-                const dtMin = (now - S.lastTime) / 60000;
-                const dlPct = (level - S.lastLevel) * 100;
-
-                if (Math.abs(dlPct) > 0.005 || charging !== S.prevCharging) {
-                    const speed = dtMin > 0 ? dlPct / dtMin : 0;
-
-                    // 加权采样（新数据权重更高）
-                    S.samples.push({ t: now, s: speed, l: level, c: charging });
-                    if (S.samples.length > 30) S.samples.shift();
-
-                    // 累计充入
-                    if (dlPct > 0 && charging) {
-                        S.totalMah += calcMah(dlPct);
-                    }
-
-                    // 记录最大速度
-                    if (speed > S.maxSpeed && charging) S.maxSpeed = speed;
-
-                    S.lastLevel = level;
-                    S.lastTime = now;
-
-                    // 状态变化检测
-                    if (charging !== S.prevCharging) {
-                        if (charging) {
-                            S.chargeStartTime = now;
-                            addLog('🔌', '开始充电', fmtPct(level));
-                            haptic(50);
-                        } else {
-                            const dur = fmtDur((now - (S.chargeStartTime || now)) / 1000);
-                            addLog('🔋', '断开电源', `持续 ${dur}`);
-                            haptic(50);
-                        }
-                        S.prevCharging = charging;
-                    }
-
-                    // 充满检测
-                    if (pct >= 99.5 && charging && !S.notified && S.notifyOn) {
-                        S.notified = true;
-                        notify('充电完成', `电量已达 ${pct.toFixed(0)}%`);
-                        addLog('✅', '充电完成', fmtPct(level));
-                        haptic([100, 50, 100]);
-                    }
-                }
-            }
-
-            // 阶段识别
-            const curSpeed = getRecentSpeed();
-            S.stage = detectStage(pct, curSpeed, charging);
-
-            updateUI(level, charging, curSpeed);
-            drawChart();
-            requestAnimationFrame(loop);
-        }
-
-        function tick() {
-            const elapsed = Math.floor((Date.now() - S.startTime) / 1000);
-            D.elapsedText.textContent = fmtDur(elapsed);
-
-            // 模拟模式自动变化
-            if (S.isDemo) {
-                if (S.demoCharging) {
-                    // 模拟真实充电曲线：前80%快，后20%慢
-                    if (S.demoLevel < 80) {
-                        S.demoLevel += Math.random() * 0.4 + 0.1;
-                    } else if (S.demoLevel < 95) {
-                        S.demoLevel += Math.random() * 0.15 + 0.05;
-                    } else {
-                        S.demoLevel += Math.random() * 0.03;
-                    }
-                    if (S.demoLevel >= 100) {
-                        S.demoLevel = 100;
-                        S.demoCharging = false;
-                    }
-                } else {
-                    S.demoLevel -= Math.random() * 0.06;
-                    if (S.demoLevel <= 25 && Math.random() > 0.97) {
-                        S.demoCharging = true;
-                        S.notified = false;
-                    }
-                }
-            }
-        }
-
-        // ==================== 速度算法 ====================
         function getRecentSpeed() {
-            // 使用最近10个样本的加权平均，越新权重越高
-            const recent = S.samples.slice(-10).filter(x => x.s > -0.1);
+            const recent = S.samples.slice(-10).filter(x => x.s > 0);
             if (recent.length < 2) return 0;
-
             let sum = 0, weightSum = 0;
             recent.forEach((s, i) => {
-                const w = (i + 1) / recent.length; // 线性加权
-                sum += s.s * w;
-                weightSum += w;
+                const w = (i + 1) / recent.length;
+                sum += s.s * w; weightSum += w;
             });
             return sum / weightSum;
         }
 
-        function getStableSpeed() {
-            // 最近30个样本（约30秒）的中位数，更稳定
-            const vals = S.samples.slice(-30).map(s => s.s).filter(s => s > 0).sort((a,b) => a-b);
-            if (vals.length < 3) return 0;
-            return vals[Math.floor(vals.length / 2)];
-        }
-
         // ==================== UI 更新 ====================
         function updateUI(level, charging, speed) {
-            const pct = level * 100;
-            const offset = 691 - (691 * level);
-            D.ringProgress.style.strokeDashoffset = offset;
-            D.ringGlow.style.strokeDashoffset = offset;
-            D.percentage.textContent = Math.round(pct);
-            D.chargeIcon.classList.toggle('active', charging);
+            const pct = Math.round(level * 100);
+
+            // 圆环 - 使用更安全的计算
+            const circumference = 2 * Math.PI * 110; // ~691
+            const offset = circumference * (1 - level);
+
+            if (D.ringProgress) {
+                D.ringProgress.style.strokeDasharray = circumference;
+                D.ringProgress.style.strokeDashoffset = offset;
+            }
+            if (D.ringGlow) {
+                D.ringGlow.style.strokeDasharray = circumference;
+                D.ringGlow.style.strokeDashoffset = offset;
+            }
+            if (D.percentage) D.percentage.textContent = pct;
+            if (D.chargeIcon) D.chargeIcon.classList.toggle('active', charging);
 
             // 状态
-            if (charging) {
-                D.statusText.textContent = '充电中';
-                D.statusText.style.color = 'var(--success)';
-                D.statusChip.classList.add('charging');
-                D.statusDot.classList.add('active');
-                D.statusLabel.textContent = S.stage;
-            } else {
-                D.statusText.textContent = '未充电';
-                D.statusText.style.color = 'var(--text-secondary)';
-                D.statusChip.classList.remove('charging');
-                D.statusDot.classList.remove('active');
-                D.statusLabel.textContent = '断开电源';
+            if (D.statusText) {
+                if (charging) {
+                    D.statusText.textContent = '充电中';
+                    D.statusText.style.color = 'var(--success)';
+                } else {
+                    D.statusText.textContent = '未充电';
+                    D.statusText.style.color = 'var(--text-secondary)';
+                }
             }
+            if (D.statusChip) D.statusChip.classList.toggle('charging', charging);
+            if (D.statusDot) D.statusDot.classList.toggle('active', charging);
+            if (D.statusLabel) D.statusLabel.textContent = S.stage;
 
             // 充满预估
-            const ctime = getChargeTime();
-            if (charging && ctime !== Infinity && ctime > 0) {
-                D.etaText.textContent = fmtShortDur(ctime);
-            } else if (charging && speed > 0) {
-                const remain = (100 - pct) / speed;
-                D.etaText.textContent = fmtShortDur(remain * 60);
-            } else {
-                D.etaText.textContent = '--';
+            if (D.etaText) {
+                if (charging && speed > 0) {
+                    const remain = (100 - pct) / speed;
+                    D.etaText.textContent = fmtShortDur(remain * 60);
+                } else {
+                    D.etaText.textContent = '--';
+                }
             }
 
             // 速度
-            if (speed > 0) {
-                D.speedValue.textContent = speed.toFixed(2);
-                const barPct = Math.min(speed * 30, 100);
-                D.speedBar.style.width = barPct + '%';
+            if (D.speedValue) {
+                if (speed > 0) {
+                    D.speedValue.textContent = speed.toFixed(2);
+                    const barPct = Math.min(speed * 30, 100);
+                    if (D.speedBar) D.speedBar.style.width = barPct + '%';
 
-                let label = '慢速', color = '#8b95a8';
-                if (speed > 0.3) { label = '正常'; color = '#00d4ff'; }
-                if (speed > 0.8) { label = '快速'; color = '#00e676'; }
-                if (speed > 1.5) { label = '超快'; color = '#ffab00'; }
-                if (speed > 3.0) { label = '极速'; color = '#ff5252'; }
-                D.speedSub.textContent = label;
-                D.speedBar.style.background = `linear-gradient(90deg, ${color}, ${color}88)`;
-            } else {
-                D.speedValue.textContent = '--';
-                D.speedBar.style.width = '0%';
-                D.speedSub.textContent = '等待数据';
+                    let label = '慢速', color = '#7a8498';
+                    if (speed > 0.3) { label = '正常'; color = '#00d4ff'; }
+                    if (speed > 0.8) { label = '快速'; color = '#00e676'; }
+                    if (speed > 1.5) { label = '超快'; color = '#ffab00'; }
+                    if (speed > 3.0) { label = '极速'; color = '#ff5252'; }
+                    if (D.speedSub) D.speedSub.textContent = label;
+                    if (D.speedBar) D.speedBar.style.background = 'linear-gradient(90deg,' + color + ',' + color + '88)';
+                } else {
+                    D.speedValue.textContent = '--';
+                    if (D.speedBar) D.speedBar.style.width = '0%';
+                    if (D.speedSub) D.speedSub.textContent = '等待数据';
+                }
             }
 
             // 功率
-            if (speed > 0) {
-                const watts = calcWatts(speed);
-                D.powerValue.textContent = watts.toFixed(1);
-                const proto = detectProtocol(watts);
-                D.powerSub.innerHTML = `<span class="protocol-tag ${proto.cls}">${proto.name}</span>`;
-                D.sumProto.innerHTML = `<span class="protocol-tag ${proto.cls}">${proto.name}</span>`;
-
-                // 公式显示
-                D.formulaDisplay.textContent = `${S.cap}mAh × ${speed.toFixed(2)}%/min × ${CFG.voltage}V ≈ ${watts.toFixed(1)}W`;
-            } else {
-                D.powerValue.textContent = '--';
-                D.powerSub.textContent = '--';
-                D.sumProto.textContent = '--';
+            if (D.powerValue) {
+                if (speed > 0) {
+                    const watts = calcWatts(speed);
+                    D.powerValue.textContent = watts.toFixed(1);
+                    const proto = detectProtocol(watts);
+                    if (D.powerSub) {
+                        D.powerSub.innerHTML = '<span class="protocol-tag ' + proto.cls + '">' + proto.name + '</span>';
+                    }
+                    if (D.sumProto) {
+                        D.sumProto.innerHTML = '<span class="protocol-tag ' + proto.cls + '">' + proto.name + '</span>';
+                    }
+                    if (D.formulaDisplay) {
+                        D.formulaDisplay.textContent = S.cap + 'mAh × ' + speed.toFixed(2) + '%/min × ' + CFG.voltage + 'V ≈ ' + watts.toFixed(1) + 'W';
+                    }
+                } else {
+                    D.powerValue.textContent = '--';
+                    if (D.powerSub) D.powerSub.textContent = '--';
+                    if (D.sumProto) D.sumProto.textContent = '--';
+                }
             }
 
             // 充入
-            if (S.totalMah > 0) {
-                D.addedValue.textContent = Math.round(S.totalMah);
-                D.addedSub.textContent = `≈ ${(S.totalMah/S.cap*100).toFixed(1)}% 容量`;
-                D.sumAdded.textContent = Math.round(S.totalMah);
-            } else {
-                D.addedValue.textContent = '--';
-                D.addedSub.textContent = '累计充入';
-                D.sumAdded.textContent = '0';
+            if (D.addedValue) {
+                if (S.totalMah > 0) {
+                    D.addedValue.textContent = Math.round(S.totalMah);
+                    if (D.addedSub) D.addedSub.textContent = '≈ ' + (S.totalMah/S.cap*100).toFixed(1) + '% 容量';
+                    if (D.sumAdded) D.sumAdded.textContent = Math.round(S.totalMah);
+                } else {
+                    D.addedValue.textContent = '--';
+                    if (D.addedSub) D.addedSub.textContent = '累计充入';
+                    if (D.sumAdded) D.sumAdded.textContent = '0';
+                }
             }
 
-            // 平均速度（最近3分钟）
-            const threeMinAgo = Date.now() - 3 * 60000;
-            const recent3 = S.samples.filter(s => s.t > threeMinAgo && s.s > 0);
-            if (recent3.length > 0) {
-                const avg = recent3.reduce((a,b) => a+b.s, 0) / recent3.length;
-                D.avgValue.textContent = avg.toFixed(2);
-                D.avgSub.textContent = `近3分钟平均 · ${recent3.length}次采样`;
-            } else {
-                D.avgValue.textContent = '--';
-                D.avgSub.textContent = '数据不足';
+            // 平均速度（近3分钟）
+            if (D.avgValue) {
+                const threeMinAgo = Date.now() - 3 * 60000;
+                const recent3 = S.samples.filter(s => s.t > threeMinAgo && s.s > 0);
+                if (recent3.length > 0) {
+                    const avg = recent3.reduce((a,b) => a+b.s, 0) / recent3.length;
+                    D.avgValue.textContent = avg.toFixed(2);
+                    if (D.avgSub) D.avgSub.textContent = '近3分钟 · ' + recent3.length + '次采样';
+                } else {
+                    D.avgValue.textContent = '--';
+                    if (D.avgSub) D.avgSub.textContent = '数据不足';
+                }
             }
 
             // 电量变化
-            const change = (level - S.startLevel) * 100;
-            const sign = change >= 0 ? '+' : '';
-            D.changeValue.textContent = `${sign}${change.toFixed(1)}`;
-            D.changeValue.style.color = change >= 0 ? 'var(--success)' : 'var(--danger)';
-            D.changeSub.textContent = `自 ${fmtPct(S.startLevel)} 起`;
+            if (D.changeValue) {
+                const change = (level - S.startLevel) * 100;
+                const sign = change >= 0 ? '+' : '';
+                D.changeValue.textContent = sign + change.toFixed(1);
+                D.changeValue.style.color = change >= 0 ? 'var(--success)' : 'var(--danger)';
+                if (D.changeSub) D.changeSub.textContent = '自 ' + fmtPct(S.startLevel) + ' 起';
+            }
 
-            // 效率（估算）
-            const stable = getStableSpeed();
-            if (stable > 0) {
-                // 基于速度判断：快充通常效率略低
-                let eff = 90;
-                if (stable > 2) eff = 85;
-                else if (stable > 1) eff = 88;
-                else if (stable < 0.3) eff = 92;
-                D.effValue.textContent = eff;
-                D.effSub.textContent = '基于速度估算';
-            } else {
-                D.effValue.textContent = '--';
-                D.effSub.textContent = '等待数据';
+            // 效率
+            if (D.effValue) {
+                const stable = getRecentSpeed();
+                if (stable > 0) {
+                    let eff = 90;
+                    if (stable > 2) eff = 85;
+                    else if (stable > 1) eff = 88;
+                    else if (stable < 0.3) eff = 92;
+                    D.effValue.textContent = eff;
+                    if (D.effSub) D.effSub.textContent = '基于速度估算';
+                } else {
+                    D.effValue.textContent = '--';
+                    if (D.effSub) D.effSub.textContent = '等待数据';
+                }
             }
 
             // 摘要
-            D.sumCap.textContent = S.cap;
-            D.sumStage.textContent = S.stage;
+            if (D.sumCap) D.sumCap.textContent = S.cap;
+            if (D.sumStage) D.sumStage.textContent = S.stage;
         }
 
         // ==================== 图表 ====================
         function setupCanvas() {
-            const dpr = window.devicePixelRatio || 1;
-            const rect = D.chartCanvas.parentElement.getBoundingClientRect();
-            D.chartCanvas.width = rect.width * dpr;
-            D.chartCanvas.height = rect.height * dpr;
-            const ctx = D.chartCanvas.getContext('2d');
-            ctx.scale(dpr, dpr);
+            try {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = D.chartCanvas.parentElement.getBoundingClientRect();
+                D.chartCanvas.width = rect.width * dpr;
+                D.chartCanvas.height = rect.height * dpr;
+                const ctx = D.chartCanvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+            } catch(e) { console.error('Canvas setup error:', e); }
         }
 
         function drawChart() {
-            const rect = D.chartCanvas.parentElement.getBoundingClientRect();
-            const W = rect.width, H = rect.height;
-            const ctx = D.chartCanvas.getContext('2d');
-            ctx.clearRect(0, 0, W, H);
+            try {
+                if (!D.chartCanvas) return;
+                const rect = D.chartCanvas.parentElement.getBoundingClientRect();
+                const W = rect.width, H = rect.height;
+                const ctx = D.chartCanvas.getContext('2d');
+                ctx.clearRect(0, 0, W, H);
 
-            if (S.history.length < 2) return;
+                if (S.history.length < 2) return;
 
-            const pad = { t: 20, r: 16, b: 30, l: 44 };
-            const cw = W - pad.l - pad.r;
-            const ch = H - pad.t - pad.b;
-            const now = Date.now();
-            const range = Math.max(60000, now - S.history[0].t);
+                const pad = { t: 20, r: 16, b: 30, l: 44 };
+                const cw = W - pad.l - pad.r;
+                const ch = H - pad.t - pad.b;
+                const now = Date.now();
+                const range = Math.max(60000, now - S.history[0].t);
 
-            let minL = 1, maxL = 0;
-            S.history.forEach(h => {
-                if (h.l < minL) minL = h.l;
-                if (h.l > maxL) maxL = h.l;
-            });
-            minL = Math.max(0, minL - 0.03);
-            maxL = Math.min(1, maxL + 0.03);
-            const lRange = maxL - minL || 0.01;
+                let minL = 1, maxL = 0;
+                S.history.forEach(h => {
+                    if (h.l < minL) minL = h.l;
+                    if (h.l > maxL) maxL = h.l;
+                });
+                minL = Math.max(0, minL - 0.03);
+                maxL = Math.min(1, maxL + 0.03);
+                const lRange = maxL - minL || 0.01;
 
-            // 网格
-            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= 4; i++) {
-                const y = pad.t + ch * i / 4;
-                ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-                ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                ctx.font = '11px -apple-system, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(Math.round((maxL - lRange * i / 4) * 100) + '%', pad.l - 8, y + 4);
-            }
-
-            // 时间标签
-            ctx.textAlign = 'center';
-            const steps = 4;
-            for (let i = 0; i <= steps; i++) {
-                const x = pad.l + cw * i / steps;
-                const t = new Date(now - range * (steps - i) / steps);
-                const lbl = `${t.getHours().toString().padStart(2,'0')}:${t.getMinutes().toString().padStart(2,'0')}`;
-                ctx.fillText(lbl, x, H - 8);
-            }
-
-            // 充电区间背景
-            let inCharge = false, chargeStart = 0;
-            S.history.forEach((h, i) => {
-                if (h.c && !inCharge) { inCharge = true; chargeStart = i; }
-                if (!h.c && inCharge) {
-                    drawChargeZone(ctx, S.history, chargeStart, i, pad, cw, ch, W, H, range, now, minL, lRange);
-                    inCharge = false;
+                // 网格
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) {
+                    const y = pad.t + ch * i / 4;
+                    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+                    ctx.fillText(Math.round((maxL - lRange * i / 4) * 100) + '%', pad.l - 8, y + 4);
                 }
-            });
-            if (inCharge) {
-                drawChargeZone(ctx, S.history, chargeStart, S.history.length - 1, pad, cw, ch, W, H, range, now, minL, lRange);
-            }
 
-            // 主曲线
-            ctx.beginPath();
-            ctx.strokeStyle = '#00d4ff';
-            ctx.lineWidth = 2.5;
-            ctx.lineJoin = 'round';
-            S.history.forEach((h, i) => {
-                const x = pad.l + ((h.t - (now - range)) / range) * cw;
-                const y = pad.t + ((maxL - h.l) / lRange) * ch;
-                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
+                ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                for (let i = 0; i <= 4; i++) {
+                    const x = pad.l + cw * i / 4;
+                    const t = new Date(now - range * (4 - i) / 4);
+                    const lbl = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
+                    ctx.fillText(lbl, x, H - 8);
+                }
 
-            // 渐变填充
-            ctx.lineTo(pad.l + cw, pad.t + ch);
-            ctx.lineTo(pad.l, pad.t + ch);
-            ctx.closePath();
-            const g = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
-            g.addColorStop(0, 'rgba(0,212,255,0.15)');
-            g.addColorStop(1, 'rgba(0,212,255,0)');
-            ctx.fillStyle = g;
-            ctx.fill();
+                // 充电区间背景
+                let inCharge = false, cStart = 0;
+                S.history.forEach((h, i) => {
+                    if (h.c && !inCharge) { inCharge = true; cStart = i; }
+                    if (!h.c && inCharge) {
+                        drawZone(ctx, cStart, i, pad, cw, ch, W, H, range, now, minL, lRange);
+                        inCharge = false;
+                    }
+                });
+                if (inCharge) drawZone(ctx, cStart, S.history.length-1, pad, cw, ch, W, H, range, now, minL, lRange);
 
-            // 当前点
-            const last = S.history[S.history.length - 1];
-            const cx = pad.l + ((last.t - (now - range)) / range) * cw;
-            const cy = pad.t + ((maxL - last.l) / lRange) * ch;
+                // 曲线
+                ctx.beginPath(); ctx.strokeStyle = '#00d4ff'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+                S.history.forEach((h, i) => {
+                    const x = pad.l + ((h.t - (now - range)) / range) * cw;
+                    const y = pad.t + ((maxL - h.l) / lRange) * ch;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
 
-            ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-            ctx.fillStyle = '#00e5ff'; ctx.fill();
-            ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(0,229,255,0.3)'; ctx.lineWidth = 2; ctx.stroke();
+                // 填充
+                ctx.lineTo(pad.l + cw, pad.t + ch); ctx.lineTo(pad.l, pad.t + ch); ctx.closePath();
+                const g = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+                g.addColorStop(0, 'rgba(0,212,255,0.15)'); g.addColorStop(1, 'rgba(0,212,255,0)');
+                ctx.fillStyle = g; ctx.fill();
+
+                // 当前点
+                const last = S.history[S.history.length - 1];
+                const cx = pad.l + ((last.t - (now - range)) / range) * cw;
+                const cy = pad.t + ((maxL - last.l) / lRange) * ch;
+                ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#00e5ff'; ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0,229,255,0.3)'; ctx.lineWidth = 2; ctx.stroke();
+
+            } catch(e) { console.error('Chart error:', e); }
         }
 
-        function drawChargeZone(ctx, hist, start, end, pad, cw, ch, W, H, range, now, minL, lRange) {
+        function drawZone(ctx, start, end, pad, cw, ch, W, H, range, now, minL, lRange) {
             if (start >= end) return;
             ctx.save();
-            ctx.fillStyle = 'rgba(0,230,118,0.03)';
-            const x1 = pad.l + ((hist[start].t - (now - range)) / range) * cw;
-            const x2 = pad.l + ((hist[end].t - (now - range)) / range) * cw;
+            ctx.fillStyle = 'rgba(0,230,118,0.04)';
+            const x1 = pad.l + ((S.history[start].t - (now - range)) / range) * cw;
+            const x2 = pad.l + ((S.history[end].t - (now - range)) / range) * cw;
             ctx.fillRect(x1, pad.t, x2 - x1, ch);
             ctx.restore();
         }
 
-        // ==================== 日志系统 ====================
+        // ==================== 日志 ====================
         function addLog(icon, text, data) {
-            const now = new Date();
-            const t = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
-            S.logs.unshift({ t, icon, text, data });
-            if (S.logs.length > 100) S.logs.pop();
-            renderLogs();
+            try {
+                const now = new Date();
+                const t = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2) + ':' + ('0'+now.getSeconds()).slice(-2);
+                S.logs.unshift({ t, icon, text, data });
+                if (S.logs.length > 100) S.logs.pop();
+                renderLogs();
+            } catch(e) { console.error('Log error:', e); }
         }
 
         function renderLogs() {
-            if (S.logs.length === 0) {
-                D.logList.innerHTML = '<div class="log-entry"><span class="log-time">--:--</span><span class="log-icon">⏳</span><span class="log-text">暂无记录</span><span class="log-data">--</span></div>';
-                return;
-            }
-            D.logList.innerHTML = S.logs.slice(0, 50).map(l => `
-                <div class="log-entry">
-                    <span class="log-time">${l.t}</span>
-                    <span class="log-icon">${l.icon}</span>
-                    <span class="log-text">${l.text}</span>
-                    <span class="log-data">${l.data}</span>
-                </div>
-            `).join('');
+            try {
+                if (!D.logList) return;
+                if (S.logs.length === 0) {
+                    D.logList.innerHTML = '<div class="log-entry"><span class="log-time">--:--</span><span class="log-icon">⏳</span><span class="log-text">暂无记录</span><span class="log-data">--</span></div>';
+                    return;
+                }
+                D.logList.innerHTML = S.logs.slice(0, 50).map(l => 
+                    '<div class="log-entry"><span class="log-time">' + l.t + '</span><span class="log-icon">' + l.icon + 
+                    '</span><span class="log-text">' + l.text + '</span><span class="log-data">' + l.data + '</span></div>'
+                ).join('');
+            } catch(e) { console.error('Render logs error:', e); }
         }
 
         function clearLogs() {
-            S.logs = [];
-            renderLogs();
+            S.logs = []; renderLogs();
             addLog('🗑️', '日志已清空', '--');
         }
 
         function exportLog() {
-            const text = S.logs.map(l => `[${l.t}] ${l.text}: ${l.data}`).join('\n');
-            const blob = new Blob([text], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `充电记录_${new Date().toLocaleDateString()}.txt`;
-            a.click();
-            URL.revokeObjectURL(url);
-            toast('日志已导出');
+            try {
+                const text = S.logs.map(l => '[' + l.t + '] ' + l.text + ': ' + l.data).join('\n');
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '充电记录_' + new Date().toLocaleDateString() + '.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+                toast('日志已导出');
+            } catch(e) { toast('导出失败'); }
         }
 
-        // ==================== 设置面板 ====================
+        // ==================== 设置 ====================
         function openSettings() {
-            D.settingsPanel.classList.add('open');
-            D.capInput.value = S.cap;
+            if (D.settingsPanel) D.settingsPanel.classList.add('open');
+            if (D.capInput) D.capInput.value = S.cap;
             updatePresetHighlight();
         }
 
         function closeSettings() {
-            D.settingsPanel.classList.remove('open');
+            if (D.settingsPanel) D.settingsPanel.classList.remove('open');
         }
 
         function renderPresets() {
-            D.presetGrid.innerHTML = PRESETS.map(p => `
-                <button class="preset-btn ${p.c === S.cap ? 'active' : ''}" data-cap="${p.c}" onclick="selectPreset(${p.c})">
-                    <span class="preset-name">${p.n}</span>
-                    <span class="preset-cap">${p.c}mAh</span>
-                </button>
-            `).join('');
+            if (!D.presetGrid) return;
+            D.presetGrid.innerHTML = PRESETS.map(p => 
+                '<button class="preset-btn ' + (p.c === S.cap ? 'active' : '') + '" data-cap="' + p.c + '" onclick="selectPreset(' + p.c + ')">' +
+                '<span class="preset-name">' + p.n + '</span><span class="preset-cap">' + p.c + 'mAh</span></button>'
+            ).join('');
         }
 
         function updatePresetHighlight() {
@@ -1812,22 +1313,30 @@
 
         function selectPreset(cap) {
             S.cap = cap;
-            D.capInput.value = cap;
-            localStorage.setItem('chg_cap', cap);
+            if (D.capInput) D.capInput.value = cap;
+            SafeStorage.set('chg_cap', cap);
             updatePresetHighlight();
-            toast(`已设置电池容量: ${cap}mAh`);
-            addLog('⚙️', '修改容量', `${cap}mAh`);
+            toast('已设置: ' + cap + 'mAh');
+            addLog('⚙️', '修改容量', cap + 'mAh');
+            forceUpdate();
         }
 
-        D.capInput.addEventListener('change', function() {
-            const v = parseInt(this.value) || CFG.defaultCap;
-            S.cap = Math.max(1000, Math.min(20000, v));
-            localStorage.setItem('chg_cap', S.cap);
-            updatePresetHighlight();
-            toast(`已设置: ${S.cap}mAh`);
+        // 容量输入监听
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('capInput');
+            if (input) {
+                input.addEventListener('change', function() {
+                    const v = parseInt(this.value) || CFG.defaultCap;
+                    S.cap = Math.max(1000, Math.min(20000, v));
+                    SafeStorage.set('chg_cap', S.cap);
+                    updatePresetHighlight();
+                    toast('已设置: ' + S.cap + 'mAh');
+                    forceUpdate();
+                });
+            }
         });
 
-        // ==================== 功能开关 ====================
+        // ==================== 开关 ====================
         async function toggleWakeLock() {
             if (!S.wakeOn) {
                 try {
@@ -1836,16 +1345,12 @@
                         S.wakeOn = true;
                         toast('屏幕常亮已开启');
                     } else {
-                        // 备用：播放无声视频保持亮屏
-                        toast('设备不支持 Wake Lock API');
+                        toast('设备不支持 Wake Lock');
                         return;
                     }
-                } catch(e) {
-                    toast('无法开启屏幕常亮');
-                    return;
-                }
+                } catch(e) { toast('无法开启屏幕常亮'); return; }
             } else {
-                if (S.wakeLock) { S.wakeLock.release(); S.wakeLock = null; }
+                if (S.wakeLock) { try { S.wakeLock.release(); } catch(e) {} S.wakeLock = null; }
                 S.wakeOn = false;
                 toast('屏幕常亮已关闭');
             }
@@ -1854,61 +1359,66 @@
 
         function toggleNotify() {
             S.notifyOn = !S.notifyOn;
-            localStorage.setItem('chg_notify', S.notifyOn);
+            SafeStorage.set('chg_notify', S.notifyOn);
             updateSwitches();
             toast(S.notifyOn ? '充满提醒已开启' : '充满提醒已关闭');
         }
 
         function toggleHaptic() {
             S.hapticOn = !S.hapticOn;
-            localStorage.setItem('chg_haptic', S.hapticOn);
+            SafeStorage.set('chg_haptic', S.hapticOn);
             updateSwitches();
             if (S.hapticOn) haptic(20);
             toast(S.hapticOn ? '震动反馈已开启' : '震动反馈已关闭');
         }
 
         function updateSwitches() {
-            D.wakeSwitch.classList.toggle('on', S.wakeOn);
-            D.notifySwitch.classList.toggle('on', S.notifyOn);
-            D.hapticSwitch.classList.toggle('on', S.hapticOn);
-            D.wakeBtn.classList.toggle('active', S.wakeOn);
+            if (D.wakeSwitch) D.wakeSwitch.classList.toggle('on', S.wakeOn);
+            if (D.notifySwitch) D.notifySwitch.classList.toggle('on', S.notifyOn);
+            if (D.hapticSwitch) D.hapticSwitch.classList.toggle('on', S.hapticOn);
+            if (D.wakeBtn) D.wakeBtn.classList.toggle('active', S.wakeOn);
         }
 
         function haptic(pattern) {
             if (!S.hapticOn || !navigator.vibrate) return;
-            if (Array.isArray(pattern)) navigator.vibrate(pattern);
-            else navigator.vibrate(pattern);
+            try {
+                if (Array.isArray(pattern)) navigator.vibrate(pattern);
+                else navigator.vibrate(pattern);
+            } catch(e) {}
         }
 
         function notify(title, body) {
             if (!S.notifyOn || !('Notification' in window)) return;
-            if (Notification.permission === 'granted') {
-                new Notification(title, { body, icon: '⚡', badge: '⚡' });
-            }
+            try {
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body, badge: '⚡' });
+                }
+            } catch(e) {}
         }
 
         // ==================== 工具函数 ====================
         function fmtPct(v) { return (v * 100).toFixed(1) + '%'; }
         function fmtDur(s) {
             const m = Math.floor(s / 60), sec = Math.floor(s % 60);
-            return `${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+            return ('0'+m).slice(-2) + ':' + ('0'+sec).slice(-2);
         }
         function fmtShortDur(s) {
             if (s < 60) return Math.ceil(s) + '秒';
             if (s < 3600) return Math.ceil(s/60) + '分钟';
             const h = Math.floor(s/3600), m = Math.ceil((s%3600)/60);
-            return `${h}小时${m}分`;
+            return h + '小时' + m + '分';
         }
 
         function toast(msg) {
+            if (!D.toast) return;
             D.toast.textContent = msg;
             D.toast.classList.add('show');
             setTimeout(() => D.toast.classList.remove('show'), 2500);
         }
 
         function closeOnboarding() {
-            D.onboarding.classList.remove('open');
-            localStorage.setItem('chg_welcomed', '1');
+            if (D.onboarding) D.onboarding.classList.remove('open');
+            SafeStorage.set('chg_welcomed', '1');
             openSettings();
         }
 
@@ -1926,26 +1436,24 @@
         }
 
         function onBatteryEvent() {
-            // Battery API 事件回调
+            // Battery API 事件回调占位
         }
 
-        // ==================== 视觉效果 ====================
-        function createParticles() {
-            const container = document.getElementById('particles');
-            for (let i = 0; i < 15; i++) {
-                const p = document.createElement('div');
-                p.className = 'particle';
-                p.style.left = Math.random() * 100 + '%';
-                p.style.animationDelay = Math.random() * 10 + 's';
-                p.style.animationDuration = (8 + Math.random() * 6) + 's';
-                container.appendChild(p);
-            }
-        }
-
+        // ==================== 启动 ====================
         window.addEventListener('resize', setupCanvas);
 
-        // 启动
-        init();
+        // 全局错误捕获
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            showError('运行时错误: ' + (e.error && e.error.message ? e.error.message : '未知错误'));
+        });
+
+        // DOM就绪后启动
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
     </script>
 </body>
 </html>
